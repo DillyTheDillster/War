@@ -16,6 +16,7 @@
 WAR.SYNC = {}
 
 function WAR.NET.on_relay_disconnected()
+    WAR.SPECTATOR.reset()
     -- Mid-game drop: freeze the run and try to reconnect. The relay holds the
     -- lobby for GRACE_SECS. If we get back in time, play resumes seamlessly.
     if WAR.GAME.active and not WAR.GAME._reconnecting then
@@ -82,8 +83,11 @@ function WAR.SYNC.tick()
     for _, m in ipairs(msgs) do
         local a = m.action
 
+        if WAR.SPECTATOR.handle(m) then
+            -- Taking a seat still goes through the lobby handlers below.
+
         -- auth
-        if a == "registered" or a == "logged_in" or a == "logged_out"
+        elseif a == "registered" or a == "logged_in" or a == "logged_out"
         or a == "salt"       or a == "auth_error" then
             WAR.AUTH.handle(m)
 
@@ -587,6 +591,7 @@ function WAR.SYNC.tick()
             end
         end
     end
+    if WAR.NET.connected() then WAR.SPECTATOR.tick() end
 end
 
 function WAR.SYNC.on_start_game(m)
