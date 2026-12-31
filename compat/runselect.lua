@@ -22,7 +22,6 @@
 
 if not (SMODS and SMODS.RunSelect and SMODS.RunSelectPage) then return end
 
-WAR.COMPAT = WAR.COMPAT or {}
 WAR.COMPAT.PAGES_PROTOCOL = 1
 
 -- Page keys War handles itself, or that a compat file handles better. Files

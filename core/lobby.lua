@@ -18,6 +18,7 @@ function WAR.LOBBY.reset_options()
     cfg.pvp_boss_effects        = true
     cfg.same_deck               = true
     cfg.same_seed               = true
+    cfg.fixed_queues            = true
     -- Gamemode-specific starting HP/lives: applies when a gamemode is already
     -- confirmed (e.g. the host went through the selection screens before this
     -- reset, so cfg.gamemode is already set).
@@ -173,6 +174,7 @@ function WAR.LOBBY.push_config()
         pages                   = cfg.pages or "",
         same_deck               = cfg.same_deck ~= false,
         same_seed               = cfg.same_seed ~= false,
+        fixed_queues            = cfg.fixed_queues ~= false,
     })
 end
 

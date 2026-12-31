@@ -1739,7 +1739,7 @@ async def handle_game_stats(lobby, role, msg):
         'jokers':              list(msg.get('jokers') or []),
         'joker_names':         list(msg.get('joker_names') or []),
         'consumables':         list(msg.get('consumables') or []),
-        'deck':                list(msg.get('deck') or []),
+        'deck':                msg.get('deck'),
         'vouchers':            list(msg.get('vouchers') or []),
         'most_played_hand':    msg.get('most_played_hand'),
         'most_played_hand_amt': float(msg.get('most_played_hand_amt') or 0),
@@ -1770,6 +1770,7 @@ async def handle_lobby_options(lobby, role, msg):
                 'comeback_gold', 'timer_seconds', 'pvp_boss_effects', 'sleeve',
                 'weeworld_showman', 'layer_options', 'decksmith', 'printer', 'pages',
                 'same_deck', 'same_seed',
+                'fixed_queues',
                 'peace_scale_chips', 'peace_sync_deck'):
         if key in msg:
             lobby['options'][key] = msg[key]

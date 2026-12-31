@@ -249,6 +249,7 @@ function WAR.SYNC.tick()
             if m.hide_score_until_played ~= nil then WAR.LOBBY.config.hide_score_until_played = m.hide_score_until_played end
             if m.comeback_gold           ~= nil then WAR.LOBBY.config.comeback_gold           = m.comeback_gold           end
             if m.pvp_boss_effects        ~= nil then WAR.LOBBY.config.pvp_boss_effects        = m.pvp_boss_effects        end
+            if m.fixed_queues ~= nil then WAR.LOBBY.config.fixed_queues = m.fixed_queues end
             -- Ruleset-declared options travel as one table. Only keys this build
             -- declares are taken, so the payload is not a way to write arbitrary
             -- config fields.
@@ -374,7 +375,7 @@ function WAR.SYNC.tick()
                 discarded            = m.discarded or 0,
                 spent                = m.spent or 0,
                 round                = m.round or 0,
-                hands                = m.hands or {},
+                hands                = WAR.normalize_hands(m.hands),
                 handlist             = m.handlist or {},
             }
             if WAR.UI.refresh_end_screen then WAR.UI.refresh_end_screen() end

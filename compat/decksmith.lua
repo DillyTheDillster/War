@@ -14,20 +14,21 @@
 -- on either side and the run comes up identical.
 --
 -- Wire shape (sent as the lobby's `decksmith` option, echoed in startGame):
---   { v = 1, args = { ds_hands = 4, banned_keys = { j_foo = true },
---                     ds_starting_jokers = { { key = "j_bar" } } } }
+--   { v = 1, args = {
+--       ds_hands = 4,
+--       banned_keys = { j_foo = true },
+--       ds_starting_jokers = { { key = "j_bar", stickers = { "eternal" } } },
+--   } }
 -- Only whitelisted keys, finite numbers, short strings and the four known
 -- tables survive sanitising, in both directions.
 
 if not (SMODS and SMODS.Mods) then return end
 
-WAR.COMPAT = WAR.COMPAT or {}
 WAR.COMPAT.DECKSMITH_PROTOCOL = 1
 
 -- Decksmith's customize pages write into Decksmith.start_args, not into the
 -- page choice, and the deck payload above is what carries them. The generic
 -- page sync (compat/runselect.lua) skips them.
-WAR.COMPAT.CLAIMED_PAGES = WAR.COMPAT.CLAIMED_PAGES or {}
 WAR.COMPAT.CLAIMED_PAGES.ds_starting_jokers      = true
 WAR.COMPAT.CLAIMED_PAGES.ds_starting_consumables = true
 WAR.COMPAT.CLAIMED_PAGES.ds_starting_vouchers    = true
@@ -51,6 +52,7 @@ local MAX_NUMBER    = 1e6
 local MAX_BANNED    = 4096
 local MAX_CARD_LIST = 64
 local MAX_VOUCHERS  = 128
+local MAX_STICKERS  = 12
 
 local CARD_LIST_KEYS = { ds_starting_jokers = true, ds_starting_consumables = true }
 
@@ -76,22 +78,41 @@ end
 
 -- Sorted so both clients add the same cards in the same order: pairs() order
 -- differs per client, and joker order changes scoring.
+local function proto_sig(p)
+    return (p.stickers and table.concat(p.stickers, ",") or "")
+end
+
 local function sort_protos(list)
     table.sort(list, function(a, b)
         if a.key ~= b.key then return a.key < b.key end
-        return (a.edition or "") < (b.edition or "")
+        if (a.edition or "") ~= (b.edition or "") then return (a.edition or "") < (b.edition or "") end
+        return proto_sig(a) < proto_sig(b)
     end)
 end
 
--- Accepts the shapes Decksmith writes: a list of { key, edition } prototypes,
--- or a key -> true / key -> prototype map.
+-- Decksmith 0.1.2 puts the card's stickers next to key/edition on each starting
+-- card prototype.
+local function sane_stickers(src)
+    if type(src) ~= "table" then return nil end
+    local out = {}
+    for _, v in ipairs(src) do
+        if #out >= MAX_STICKERS then break end
+        if sane_key(v) then out[#out + 1] = v end
+    end
+    if #out == 0 then return nil end
+    table.sort(out)
+    return out
+end
+
+-- Accepts the shapes Decksmith writes: a list of { key, edition, stickers }
+-- prototypes, or a key -> true / key -> prototype map.
 local function sane_card_list(src)
     if type(src) ~= "table" then return nil end
     local out, dropped = {}, 0
     for k, v in pairs(src) do
-        local key, edition
+        local key, edition, stickers
         if type(v) == "table" then
-            key, edition = v.key, v.edition
+            key, edition, stickers = v.key, v.edition, sane_stickers(v.stickers)
         elseif type(v) == "string" then
             key = v
         elseif v == true and type(k) == "string" then
@@ -103,7 +124,7 @@ local function sane_card_list(src)
             if type(edition) ~= "string" or #edition == 0 or #edition > MAX_STR_LEN then
                 edition = nil
             end
-            out[#out + 1] = { key = key, edition = edition }
+            out[#out + 1] = { key = key, edition = edition, stickers = stickers }
         end
     end
     if #out > MAX_CARD_LIST then
@@ -247,6 +268,29 @@ local function drop_missing_centers(args)
     return missing
 end
 
+-- A sticker the other side has but this install doesn't would reach
+-- add_sticker(..., true) inside SMODS.add_card and throw in a game event, so
+-- it goes the same way as an unknown center.
+local function drop_missing_stickers(args)
+    if type(SMODS.Stickers) ~= "table" then return 0 end
+    local missing = 0
+    for key in pairs(CARD_LIST_KEYS) do
+        local list = args[key]
+        if list then
+            for _, proto in ipairs(list) do
+                if proto.stickers then
+                    local kept = {}
+                    for _, s in ipairs(proto.stickers) do
+                        if SMODS.Stickers[s] then kept[#kept + 1] = s else missing = missing + 1 end
+                    end
+                    proto.stickers = #kept > 0 and kept or nil
+                end
+            end
+        end
+    end
+    return missing
+end
+
 -- Installs the host's deck on this client. Nil payload means "no custom deck
 -- this match": any leftover local pick is cleared so Decksmith's pages cannot
 -- fire on a War run nobody asked them to run on.
@@ -277,6 +321,11 @@ function WAR.COMPAT.apply_decksmith(payload, back_name)
     if missing > 0 then
         WAR.log(("[WAR COMPAT] decksmith: deck uses %d card(s) this install does not have")
                     :format(missing))
+    end
+    local missing_stickers = drop_missing_stickers(args)
+    if missing_stickers > 0 then
+        WAR.log(("[WAR COMPAT] decksmith: deck uses %d sticker(s) this install does not have")
+                    :format(missing_stickers))
     end
 
     -- Decksmith's own importer knows which pages have to be reset; use it when

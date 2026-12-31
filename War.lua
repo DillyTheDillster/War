@@ -12,7 +12,7 @@ WAR.ROOT = WAR.path
 WAR.console_log = 0
 
 -- Set to 1 to connect to the beta relay (port 7778) instead of the live server.
-WAR.beta_test = 0
+WAR.beta_test = 1
 
 function WAR.log(...)
     if WAR.console_log == 1 then print(...) end
@@ -41,6 +41,7 @@ WAR.load("core/avatar.lua")
 WAR.load("core/sync.lua")
 WAR.load("core/deck_sync.lua")
 WAR.load("core/game_hooks.lua")
+WAR.load("core/queues.lua")
 
 -- One line per boot so logs can be matched to a build.
 WAR.log(string.format("[WAR] v%s loaded", WAR.mod_version()))

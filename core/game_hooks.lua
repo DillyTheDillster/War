@@ -299,6 +299,7 @@ function Game:start_run(start_params)
         end
 
         SMODS.calculate_context({war_gameStart = true}) -- no need to pass more, WAR.LOBBY.config and WAR have it already
+        WAR.QUEUES.patch_standard_pack()
 
         -- The first round's blind tags are pre-computed inside _orig_start_run
         -- before banned_keys is populated, so they can be banned items.
@@ -446,19 +447,8 @@ function WAR.GAME.my_board()
     for _, card in ipairs(G.playing_cards) do
         deck[#deck+1] = WAR.DECK_SYNC.encode_playing_card(card)
     end
-    local hands = {}
+    local hands = WAR.normalize_hands(G.GAME and G.GAME.hands)
     local handlist = {}
-    if G.GAME and G.GAME.hands then
-        for name, h in pairs(G.GAME.hands) do
-            if type(h) == "table" and h.level then
-                local hand_table = {}
-                for k, v in pairs(h) do
-                    hand_table[k] = v
-                end
-                hands[name] = hand_table
-            end
-        end
-    end
     if G.handlist then
         for i, hand in ipairs(G.handlist) do
             handlist[i] = hand

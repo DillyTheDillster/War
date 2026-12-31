@@ -328,6 +328,7 @@ return {
             war_opt_xmas_extra_info   = "Extra Info",
             war_opt_same_deck         = "Same Deck / Stake",
             war_opt_same_seed         = "Same Seed",
+            war_opt_fixed_queues      = "Fixed Queues",
             war_cfg_timer_auto        = "Timer Auto Start on Ready Up",
 
             -- In-run cash-out

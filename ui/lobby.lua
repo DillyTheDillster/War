@@ -823,6 +823,7 @@ local function war_opts_gameplay_content()
     if cfg.pvp_boss_effects        == nil then cfg.pvp_boss_effects        = true  end
     if cfg.same_deck               == nil then cfg.same_deck               = true  end
     if cfg.same_seed               == nil then cfg.same_seed               = true  end
+    if cfg.fixed_queues            == nil then cfg.fixed_queues            = true  end
 
     local page  = (WAR.LOBBY.opts_page == 2) and 2 or 1
     local nodes = {}
@@ -848,6 +849,7 @@ local function war_opts_gameplay_content()
         -- stake, sleeve, challenge and the compat payloads that come with them.
         nodes[#nodes+1] = war_toggle(localize('war_opt_same_deck'), "same_deck")
         nodes[#nodes+1] = war_toggle(localize('war_opt_same_seed'), "same_seed")
+        nodes[#nodes+1] = war_toggle(localize('war_opt_fixed_queues'), "fixed_queues")
     end
 
     nodes[#nodes+1] = war_page_row(page, 2)

@@ -18,8 +18,6 @@ end
 local dp = dpAPI.registerID("War")
 if type(dp) ~= "table" or type(dp.addCommand) ~= "function" then return end
 
-WAR.COMPAT = WAR.COMPAT or {}
-
 local function hovered_card(d)
     local target = d and d.hovered
         or (G.CONTROLLER and G.CONTROLLER.hovering and G.CONTROLLER.hovering.target)

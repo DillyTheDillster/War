@@ -432,11 +432,11 @@ local function _board_panel(name, ante, lives, score, is_record, board)
             {
                 n = G.UIT.C,
                 config = { padding = 0.1, align = "cm" },
-                nodes = {
+                nodes = board and {
                     {
                         n = G.UIT.R,
                         config = {
-                            ref_table = board.deck,
+                            ref_table = board.deck or {},
                             align = "cm",
                             colour = G.C.FILTER,
                             padding = 0.05,
@@ -459,8 +459,8 @@ local function _board_panel(name, ante, lives, score, is_record, board)
                     {
                         n = G.UIT.R,
                         config = {
-                            handlist = board.handlist,
-                            hands = board.hands,
+                            handlist = board.handlist or {},
+                            hands = board.hands or {},
                             align = "cm",
                             colour = G.C.RED,
                             padding = 0.05,
@@ -483,7 +483,7 @@ local function _board_panel(name, ante, lives, score, is_record, board)
                             }},
                         }
                     }
-                }
+                } or {}
             },
         },
     }

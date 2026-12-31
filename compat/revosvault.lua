@@ -13,12 +13,10 @@
 
 if not (SMODS and SMODS.Mods) then return end
 
-WAR.COMPAT = WAR.COMPAT or {}
 WAR.COMPAT.PRINTER_PROTOCOL = 1
 
 -- The printer pick travels as its own lobby option (it has a fallback rule the
 -- generic page sync does not know about), so the generic sweep skips the page.
-WAR.COMPAT.CLAIMED_PAGES = WAR.COMPAT.CLAIMED_PAGES or {}
 WAR.COMPAT.CLAIMED_PAGES.crv_printer_choice = true
 
 local DECK_KEY   = "b_crv_printer_deck"

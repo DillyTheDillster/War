@@ -188,6 +188,44 @@ function WAR.sync_option_modifiers(cfg)
     end
 end
 
+-- Talisman (and anything else on break_inf) stores the hand numbers as BigNum
+-- cdata, which the wire turns into {__talisman=true, sign, array, val} tables.
+-- The end-board hand list does math on them, so flatten both shapes to plain
+-- numbers before the board is stored or sent.
+function WAR.plain_number(v)
+    if type(v) == "number" then return v end
+    if type(v) == "cdata" or type(v) == "userdata" then
+        return tonumber(v) or tonumber(tostring(v))
+    end
+    if type(v) == "table" and v.__talisman then
+        return tonumber(v.val) or tonumber(v.array and v.array[1])
+    end
+end
+
+function WAR.normalize_hands(hands)
+    local out = {}
+    if type(hands) ~= "table" then return out end
+    for name, h in pairs(hands) do
+        if type(h) == "table" and h.level ~= nil then
+            local row = {}
+            for k, v in pairs(h) do
+                local n = WAR.plain_number(v)
+                row[k] = n ~= nil and n or v
+            end
+            out[name] = row
+        end
+    end
+    return out
+end
+
+-- Always-banned keys registered by external mods; additive across calls.
+WAR._registered_bans = {}
+function WAR.register_bans(keys)
+    for _, k in ipairs(keys) do
+        WAR._registered_bans[k] = true
+    end
+end
+
 -- Every banned key from a gamemode + ruleset pair, as key -> true.
 function WAR.banned_keys_for(gm_key, rs_key)
     local out = {}
@@ -198,6 +236,7 @@ function WAR.banned_keys_for(gm_key, rs_key)
             end
         end
     end
+    for k in pairs(WAR._registered_bans) do out[k] = true end
     return out
 end
 
@@ -335,6 +374,9 @@ WAR.LOBBY = {
         comeback_gold          = true,
         timer_seconds          = 90,
         pvp_boss_effects       = true,  -- false = boss blind effects suppressed during PvP
+        same_deck              = true,
+        same_seed              = true,
+        fixed_queues           = true,
         back                   = "Red Deck",
         stake                  = 1,
         -- sleeve = nil by default (no sleeve)

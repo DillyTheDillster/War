@@ -11,8 +11,6 @@
 
 if not (SMODS and SMODS.RunSelect) then return end
 
-WAR.COMPAT = WAR.COMPAT or {}
-
 local DECKS = {
     b_cry_e_deck  = { page = "cry_edeck_ed", kind = "edition" },
     b_cry_sl_deck = { page = "cry_edeck_sl", kind = "seal"    },
